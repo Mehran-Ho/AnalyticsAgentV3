@@ -1,3 +1,4 @@
+
 # AnalyticsAgentV3
 
 **A human-supervised AI analytics agent — research prototype**
@@ -8,12 +9,17 @@ The project is a **working prototype, not a production-ready or fully validated 
 
 ## How it works
 
-1. **Question and data:** The human supplies a research question and CSV file. The controller profiles the dataset and sends a compact profile to OpenAI.  This includes column names, missing-value counts, and three sample rows.
+1. **Question and data:** The human supplies a research question and CSV file. The controller profiles the dataset and sends a compact profile to OpenAI. This includes column names, total row count, three sample rows, and missing-value counts from the first 1,000 rows.
+
 2. **Scope:** OpenAI assesses the scope of the question; the human accepts, revises, or stops.
+
 3. **Data preparation:** OpenAI proposes a question-specific data preparation plan for human approval, then generates code. Docker executes the approved code. The controller checks row counts, exclusions, and remaining missing values against an audit. Profiling and verification both count input rows with chunked pandas reads that skip blank lines. The human reviews the audit summary and accepts the prepared dataset, which is then frozen for analysis and possible follow-ups.
+
 4. **Analysis:** OpenAI proposes a statistical plan for human approval, generates code, and the controller runs it in Docker. The controller requires a non-empty JSON object before accepting new or saved statistical results.
-5. **Charts and report:** For optional charts, OpenAI proposes one figure with up to two panels for human approval. Once approved, OpenAI generates code to create charts based on saved statistical results only. The controller executes it in Docker. OpenAI then interprets the results and produces an HTML report. When the parent run’s question and results are available, the same interpretation request supplies them and asks OpenAI to compare only compatible measures and identify differences in analytical populations.
-6. **Follow-up:** OpenAI chooses whether to **REUSE** the prepared dataset, **EXTEND** it with additional preparation, or **RESTART** from the original data. The human reviews and approves any new preparation or statistical analysis plan before execution. An interrupted **EXTEND** run uses the saved preparation context when generating its plan on resume. The controller handles **one follow-up question per execution**. If a statistical-plan revision requires changing the frozen dataset, stop and submit it as a new follow-up question from the parent run.
+
+5. **Visualization and reporting:** If the human requests a chart, OpenAI proposes a chart plan for one figure with up to two panels. Once the plan is approved, OpenAI generates Python code to create the chart based only on saved statistical results. The controller executes the code in Docker. OpenAI then interprets the statistical results using the preparation audit and chart plan, if available. The controller builds and opens an HTML report containing the findings and the chart, if created. When the parent run’s question and results are available, the same interpretation request supplies them and asks OpenAI to compare only compatible measures and identify differences in analytical populations.
+
+6. **Follow-up:** OpenAI chooses whether to **REUSE** the prepared dataset, **EXTEND** it with additional preparation, or **RESTART** from the original data. EXTEND and RESTART repeat dataset profiling and question-scope assessment. The human reviews and approves any new preparation or statistical analysis plan before execution. An interrupted **EXTEND** run uses the saved preparation context when generating its plan on resume. The controller handles **one follow-up question per execution**. If a statistical-plan revision requires changing the frozen dataset, stop and submit it as a new follow-up question from the parent run.
 
 If execution fails, the controller saves error details. The human can restart the controller and choose to resume. During data preparation, saved verification errors inform corrected code generation; in later stages, error details are not automatically reused.
 
@@ -34,7 +40,8 @@ Docker runs generated scripts separately from the controller. The controller run
 
 ## Setup and run
 
-1. Put `controller.py` in a project folder.
+1. Clone or download the repository into a project folder.
+
 2. Install the controller's Python dependencies:
 
    ```bash
@@ -61,12 +68,12 @@ Docker runs generated scripts separately from the controller. The controller run
    python controller.py
    ```
 
-6. Enter the path to a CSV file and your research question. Review proposed plans and the preparation summary when prompted. Optionally request charts and a follow-up question.
+6. Enter the path to a CSV file and your research question. Review proposed plans and the preparation summary when prompted. Optionally request a chart and a follow-up question.
 
 The controller saves run-specific artifacts under `runs_v3/`, including generated code, preparation audits, results, charts, and reports. Do not publish `.env`, API keys, or private datasets.
 
-
 ## Data sources
+
 Divvy: [Divvy System Data](https://divvybikes.com/system-data) — monthly bike-share trip files.
 
 Airline: [Bureau of Transportation Statistics — On-Time Performance](https://www.transtats.bts.gov/DL_SelectFields.aspx?QO_fu146_anzr=b0-gvzr&gnoyr_VQ=FGJ) — airline flight data.
@@ -74,7 +81,9 @@ Airline: [Bureau of Transportation Statistics — On-Time Performance](https://w
 ## Demonstrated results
 
 - **Divvy bicycle-sharing data:** The prototype completed an analysis of approximately **5.55 million rides from 2025**, including a summer-versus-winter follow-up that used **REUSE** without repeating preparation. A test on January 2025 data successfully resumed an interrupted **EXTEND** follow-up and compared its results with the previous statistical results. A separate February 2025 analysis used **151,880 input rides**, **151,865 prepared rides**, and **15 excluded rides**.
-- **Airline arrival data:** On a 2025 dataset containing **539,747 flights**, the controller excluded **16,312 cancelled** and **1,166 diverted** flights, leaving **522,269** flights for a comparison of arrivals delayed at least 15 minutes by 15 airlines. A follow-up on delays of at least 30 minutes used **EXTEND** to add a delay indicator, then completed statistics, chart generation, and interpretation without further exclusions.
+
+- **Airline arrival data:** On a January 2025 dataset containing **539,747 flights**, the controller excluded **16,312 cancelled** and **1,166 diverted** flights, leaving **522,269** flights for a comparison of arrivals delayed at least 15 minutes by 15 airlines. A follow-up on delays of at least 30 minutes used **EXTEND** to add a delay indicator, then completed statistics, chart generation, and interpretation without further exclusions.
+
 - **Error recovery:** A generated-code error involving `.fillna()` on a NumPy array was corrected after a human-resumed run.
 
 These demonstrations establish feasibility, **not** reliability across arbitrary datasets or questions. **REUSE and EXTEND have been tested; RESTART has not.**
