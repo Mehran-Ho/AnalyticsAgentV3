@@ -1,3 +1,4 @@
+
 # Lessons Learned: Building an AI Analytics Agent
 
 ## Introduction
@@ -26,7 +27,7 @@ The approved, question-specific prepared dataset is frozen for analysis and pote
 
 ### One LLM or Two?
 
-The earliest architecture used **Gemini to generate analytical plans and Python code**, **Claude to review them independently**, and **ChatGPT to assist the human developer**. After repeated Gemini HTTP 503 (“Service Unavailable”) errors and timeouts, **OpenAI replaced Gemini as generator**, while Claude remained the reviewer. The final runtime architecture uses **OpenAI alone**; Claude remained available for occasional external development review.
+The earliest architecture used **Gemini to generate analytical plans and Python code**, **Claude to review them independently**, and **ChatGPT to assist the human developer**. After repeated Gemini HTTP 503 (“Service Unavailable”) errors and timeouts, **OpenAI replaced Gemini as generator**, while Claude remained the reviewer. The final runtime architecture uses **OpenAI alone**. I continued to consult Claude through its chat interface occasionally during development.
 
 Independent review sometimes caught real defects, but it could also produce speculative objections or misjudge their importance. In one case, Claude initially treated a defect capable of producing millions of erroneous audit records as optional. We accepted the loss of a second review perspective in exchange for a simpler operational workflow, recognizing that some errors may still escape detection.
 
@@ -58,13 +59,13 @@ In testing, generated code attempted to call pandas `.fillna()` on a NumPy array
 
 Codex reviewed the controller, reproduced three defects with synthetic inputs and simulated model responses, made targeted corrections, and ran regression tests. Resumed **EXTEND** runs now retain preparation context, statistics must be a non-empty JSON object before acceptance or reuse, and profiling and verification share a chunked pandas row count that skips blank lines. On the full-year Divvy CSV, both counting methods found 5,552,994 rows. Across three scans per method, the median was 8.56 seconds for chunked pandas and 10.62 seconds for `csv.reader`. Human-supervised end-to-end tests complemented these checks by validating **REUSE** and **EXTEND** through interruption and resumption and confirming comparison with prior results.
 
-The prototype also completed analyses of approximately **5.55 million 2025 Divvy rides**, including a seasonal follow-up using **REUSE**. An airline arrival dataset covering **January 1–December 31, 2025** contained **539,747 flights**; excluding **16,312 cancelled** and **1,166 diverted** flights left **522,269**. The initial question compared delays of at least 15 minutes by airline. A follow-up on delays of at least 30 minutes used **EXTEND** to add an indicator and completed statistics, charting, and interpretation without further exclusions. **RESTART has not been tested.**
+The prototype also completed analyses of approximately **5.55 million 2025 Divvy rides**, including a seasonal follow-up using **REUSE**. An airline arrival dataset covering **January 2025** contained **539,747 flights**; excluding **16,312 cancelled** and **1,166 diverted** flights left **522,269**. The initial question compared delays of at least 15 minutes by airline. A follow-up on delays of at least 30 minutes used **EXTEND** to add an indicator and completed statistics, charting, and interpretation without further exclusions. **RESTART has not been tested.**
 
 **Lesson:** Test the complete workflow with real datasets, document failures and their corrections, and provide a way to recover from execution errors.
 
 ## 5. Simplicity: Justify Every Additional Control
 
-During development, reviews, approval gates, audit procedures, and recovery logic accumulated. By the third week, the controller had reached **2,737 lines**. Removing the routine second-LLM review and associated state-management complexity helped reduce it to **632 lines**, approximately **77% fewer**. The earlier write-up reported 633 lines. The committed version reviewed by Codex has 632. This reduction made the workflow easier to understand. The controller reached **666 lines** after the targeted corrections and follow-up enhancements.
+During development, reviews, approval gates, audit procedures, and recovery logic accumulated. By the third week, the controller had reached **2,737 lines**. Removing the routine second-LLM review and associated workflow status tracking complexity helped reduce it to **632 lines**, approximately **77% fewer**. The earlier write-up reported 633 lines. The committed version reviewed by Codex has 632. This reduction made the controller easier to modify, maintain, and debug. The controller reached **666 lines** after the targeted corrections and follow-up enhancements.
 
 The retained controls address demonstrated needs: Docker isolation, human approval of consequential plans, saved evidence, and targeted deterministic checks. But the system remains a research prototype, not a production-ready analytics service.
 
@@ -78,7 +79,7 @@ The Divvy and airline runs demonstrate that the prototype can complete selected 
 
 A useful analytics agent requires more than a capable LLM. Its effectiveness depends on workflow design, analytical judgment, controlled execution, evidence, recovery, and meaningful human oversight. The goal is to assist the analytics professional, not remove human accountability.
 
-*Related experience-based article: “Building a Human-Supervised AI Analytics Agent: Lessons from a Working Prototype” (manuscript prepared for editorial consideration).* 
+*Related experience-based article: “Building a Human-Supervised AI Analytics Agent: Lessons from a Working Prototype” (manuscript prepared for editorial consideration).*
 
 ## Acknowledgment
 
