@@ -6,5 +6,5 @@ RUN pip install --no-cache-dir\
     matplotlib==3.11.2\
     seaborn==0.13.2\
     scikit-learn==1.9.1\
-    statsmodels==0.14.5
+    statsmodels==0.14.6
 
