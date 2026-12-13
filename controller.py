@@ -22,7 +22,7 @@ from openai import OpenAI
 load_dotenv()
 ROOT = Path(__file__).resolve().parent
 RUNS = ROOT / "runs_v3"
-MODEL = os.getenv("OPENAI_MODEL", "gpt-6")
+MODEL = os.getenv("OPENAI_MODEL", "gpt-6.1-sol")
 
 
 def save(path, content):
