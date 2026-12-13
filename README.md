@@ -101,4 +101,4 @@ These demonstrations establish feasibility, **not** reliability across arbitrary
 
 ## Acknowledgment
 
-ChatGPT (OpenAI) assisted substantially with the design, coding, debugging, and documentation of AnalyticsAgentV3. The human developer retains responsibility for the project and its conclusions.
+ChatGPT (OpenAI) assisted substantially with the design, coding, debugging, and documentation of AnalyticsAgentV3. Codex (OpenAI) contributed code review, defect reproduction, regression testing, and targeted corrections. The human developer retains responsibility for the project and its conclusions.
