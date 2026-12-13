@@ -54,7 +54,7 @@ Docker runs generated scripts separately from the controller. The controller run
    OPENAI_API_KEY=your_api_key_here
    ```
 
-   The controller defaults to model `gpt-6`; optionally set `OPENAI_MODEL` in `.env` to another model supported by your account and the Responses API. The controller communicates with OpenAI models through the Responses API.
+   The controller defaults to model `gpt-6.1-sol`; optionally set `OPENAI_MODEL` in `.env` to another model supported by your account and the Responses API. The controller communicates with OpenAI models through the Responses API.
 
 4. Start Docker. Build the project image:
 
